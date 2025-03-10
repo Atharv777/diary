@@ -199,8 +199,8 @@ export default function DiaryPage() {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-amber-50 p-0 sm:p-4 font-['Montserrat',sans-serif]">
-            <div className="w-full max-w-4xl h-[95vh]">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-amber-50 p-0 sm:p-4">
+            <div className="w-full max-w-4xl h-screen md:h-[95vh]">
                 <div className="relative h-full">
                     <div
                         className={cn(
