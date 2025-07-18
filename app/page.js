@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button"
 import { Textarea } from "../components/ui/textarea"
 import MusicBadge from "../components/MusicBadge"
 import MusicDialog from "../components/MusicDialog"
+import VoiceRecorder from "../components/VoiceRecorder"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -126,6 +127,10 @@ export default function DiaryPage() {
             return
         }
 
+        if (currentContent === entries[currentPage].content) {
+            return
+        }
+
         const now = new Date()
         const updatedEntries = [...entries]
         updatedEntries[currentPage] = {
@@ -179,23 +184,57 @@ export default function DiaryPage() {
             return
         }
 
+        const now = new Date()
         const updatedEntries = [...entries]
         updatedEntries[currentPage] = {
             ...updatedEntries[currentPage],
             song,
+            lastEdited: now.toISOString()
         }
 
         setEntries(updatedEntries)
+        saveCurrentEntry()
     }
 
     const handleRemoveSong = () => {
         if (entries.length === 0 || !entries[currentPage]?.song) return
 
+        const now = new Date()
         const updatedEntries = [...entries]
         const { song, ...entryWithoutSong } = updatedEntries[currentPage]
-        updatedEntries[currentPage] = entryWithoutSong
+        updatedEntries[currentPage] = {
+            ...entryWithoutSong,
+            lastEdited: now.toISOString()
+        }
 
         setEntries(updatedEntries)
+        saveCurrentEntry()
+    }
+
+    const handleAudioChange = (audioUrl) => {
+        if (entries.length === 0) {
+            createNewEntry()
+            return
+        }
+
+        const now = new Date()
+        const updatedEntries = [...entries]
+        if (audioUrl) {
+            updatedEntries[currentPage] = {
+                ...updatedEntries[currentPage],
+                audioUrl,
+                lastEdited: now.toISOString()
+            }
+        } else {
+            const { audioUrl, ...entryWithoutAudio } = updatedEntries[currentPage]
+            updatedEntries[currentPage] = {
+                ...entryWithoutAudio,
+                lastEdited: now.toISOString()
+            }
+        }
+
+        setEntries(updatedEntries)
+        saveCurrentEntry()
     }
 
     return (
@@ -218,7 +257,7 @@ export default function DiaryPage() {
                         }}
                     >
                         {entries.length >= 0 && (
-                            <div className="flex justify-between mb-4">
+                            <div className="flex flex-col md:flex-row gap-2 justify-between mb-4">
                                 <div className="flex items-center gap-5">
                                     <div className="text-sm text-gray-500 font-light flex items-center gap-2 animate-fade-in">
                                         <span>{formatTime(entries[currentPage]?.lastEdited || new Date().toISOString())}</span>
@@ -229,11 +268,18 @@ export default function DiaryPage() {
                                         </span>
                                     </div>
 
-                                    <MusicDialog
-                                        onSelectSong={handleSelectSong}
-                                        onRemoveSong={handleRemoveSong}
-                                        currentSong={entries[currentPage]?.song}
-                                    />
+                                    <div className="flex items-center gap-2">
+                                        <MusicDialog
+                                            onSelectSong={handleSelectSong}
+                                            onRemoveSong={handleRemoveSong}
+                                            currentSong={entries[currentPage]?.song}
+                                        />
+
+                                        <VoiceRecorder
+                                            onAudioChange={handleAudioChange}
+                                            audioUrl={entries[currentPage]?.audioUrl}
+                                        />
+                                    </div>
                                 </div>
 
                                 <div className="flex space-x-2">
