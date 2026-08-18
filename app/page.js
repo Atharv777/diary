@@ -348,7 +348,7 @@ export default function DiaryPage() {
                         <Textarea
                             value={currentContent}
                             onChange={(e) => setCurrentContent(e.target.value)}
-                            className="w-full min-h-[50vh] h-[calc(100%-40px)] resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 text-lg transition-all duration-300 ease-in-out shadow-none bg-[repeating-linear-gradient(#f8fafc_0px,_#f8fafc_24px,_#e2e8f0_25px)] dark:bg-[repeating-linear-gradient(#181818_0px,_#181818_24px,_#2f2f2f_25px)] dark:placeholder:text-white/40"
+                            className="w-full min-h-[50vh] h-[calc(100%-40px)] resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 text-lg transition-all duration-300 ease-in-out shadow-none dark:text-white/80 bg-[repeating-linear-gradient(#f8fafc_0px,_#f8fafc_24px,_#e2e8f0_25px)] dark:bg-[repeating-linear-gradient(#181818_0px,_#181818_24px,_#2f2f2f_25px)] dark:placeholder:text-white/40"
                             placeholder="Dear Diary..."
                             style={{
                                 backgroundSize: "100% 25px",
