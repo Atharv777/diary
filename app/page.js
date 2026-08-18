@@ -6,7 +6,7 @@ import { Textarea } from "../components/ui/textarea"
 import MusicBadge from "../components/MusicBadge"
 import MusicDialog from "../components/MusicDialog"
 import VoiceRecorder from "../components/VoiceRecorder"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Moon, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export default function DiaryPage() {
@@ -18,6 +18,7 @@ export default function DiaryPage() {
     const [saveStatus, setSaveStatus] = useState("saved")
     const contentRef = useRef(currentContent)
     const autoSaveTimerRef = useRef(null)
+    const [theme, setTheme] = useState("light");
 
     // Load entries from local storage on initial render
     useEffect(() => {
@@ -33,7 +34,30 @@ export default function DiaryPage() {
                 contentRef.current = parsedEntries[parsedEntries.length - 1].content
             }
         }
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            setTheme(savedTheme)
+        }
+        else {
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            setTheme(systemPrefersDark ? 'dark' : 'light')
+        }
     }, [])
+
+    useEffect(() => {
+        const root = window.document.documentElement;
+
+        if (theme === 'dark') {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+        } else {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+        }
+
+        localStorage.setItem('theme', theme);
+    }, [theme]);
 
     // Update current content when changing pages
     useEffect(() => {
@@ -237,19 +261,22 @@ export default function DiaryPage() {
         saveCurrentEntry()
     }
 
+    const toggleTheme = () => {
+        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    };
+
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-amber-50 p-0 sm:p-4">
+        <div className="text-foreground flex flex-col items-center justify-center min-h-screen bg-card p-0 sm:p-4">
             <div className="w-full max-w-4xl h-screen md:h-[95vh]">
                 <div className="relative h-full">
                     <div
                         className={cn(
-                            "bg-white rounded-md shadow-lg p-6 transition-all duration-1000 border border-amber-100 h-full",
+                            "bg-background rounded-md shadow-lg p-6 transition-all duration-1000 border border-border h-full",
                             isFlipping && flipDirection === "right" && "animate-page-flip-right",
                             isFlipping && flipDirection === "left" && "animate-page-flip-left",
                             "hover:shadow-xl transition-shadow duration-300",
                         )}
                         style={{
-                            background: "#f8fafc",
                             lineHeight: "25px",
                             padding: "16px 12px",
                             lineHeight: "25px",
@@ -259,9 +286,9 @@ export default function DiaryPage() {
                         {entries.length >= 0 && (
                             <div className="flex flex-col md:flex-row gap-2 justify-between mb-4">
                                 <div className="flex items-center gap-5">
-                                    <div className="text-sm text-gray-500 font-light flex items-center gap-2 animate-fade-in">
+                                    <div className="text-sm text-gray-500 dark:text-gray-400 font-light flex items-center gap-2 animate-fade-in">
                                         <span>{formatTime(entries[currentPage]?.lastEdited || new Date().toISOString())}</span>
-                                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100">
+                                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 dark:bg-white/10">
                                             {saveStatus === "saved" && "saved"}
                                             {saveStatus === "saving" && "saving..."}
                                             {saveStatus === "unsaved" && "unsaved"}
@@ -279,6 +306,10 @@ export default function DiaryPage() {
                                             onAudioChange={handleAudioChange}
                                             audioUrl={entries[currentPage]?.audioUrl}
                                         />
+
+                                        <div className="rounded-full p-2 mr-3 text-gray-400 bg-gray-50 hover:bg-gray-100 dark:bg-transparent dark:hover:bg-white/10" onClick={toggleTheme}>
+                                            {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                                        </div>
                                     </div>
                                 </div>
 
@@ -288,7 +319,7 @@ export default function DiaryPage() {
                                         size="sm"
                                         onClick={goToPreviousPage}
                                         disabled={currentPage === 0}
-                                        className="text-gray-400 hover:text-gray-700 hover:bg-transparent transition-all duration-300"
+                                        className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-transparent transition-all duration-300"
                                     >
                                         <ChevronLeft className="h-4 w-4 mr-1" />
                                         <span className="text-xs font-light">
@@ -301,7 +332,7 @@ export default function DiaryPage() {
                                         variant="ghost"
                                         size="sm"
                                         onClick={goToNextPage}
-                                        className="text-gray-400 hover:text-gray-700 hover:bg-transparent transition-all duration-300"
+                                        className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-transparent transition-all duration-300"
                                     >
                                         <span className="text-xs font-light">
                                             {currentPage < entries.length - 1
@@ -317,10 +348,9 @@ export default function DiaryPage() {
                         <Textarea
                             value={currentContent}
                             onChange={(e) => setCurrentContent(e.target.value)}
-                            className="w-full min-h-[50vh] h-[calc(100%-40px)] resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent text-lg transition-all duration-300 ease-in-out shadow-none"
+                            className="w-full min-h-[50vh] h-[calc(100%-40px)] resize-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 text-lg transition-all duration-300 ease-in-out shadow-none bg-[repeating-linear-gradient(#f8fafc_0px,_#f8fafc_24px,_#e2e8f0_25px)] dark:bg-[repeating-linear-gradient(#181818_0px,_#181818_24px,_#2f2f2f_25px)] dark:placeholder:text-white/40"
                             placeholder="Dear Diary..."
                             style={{
-                                backgroundImage: "repeating-linear-gradient(#f8fafc 0px, #f8fafc 24px, #e2e8f0 25px)",
                                 backgroundSize: "100% 25px",
                                 lineHeight: "25px",
                             }}

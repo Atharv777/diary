@@ -145,7 +145,7 @@ export default function VoiceRecorder({ audioUrl, onAudioChange }) {
                 <>
                     <div
                         size="sm"
-                        className={cn("rounded-full p-2 mr-3", isRecording ? "animate-pulse bg-red-500" : "text-gray-400 bg-gray-50 hover:bg-gray-100")}
+                        className={cn("rounded-full p-2", isRecording ? "animate-pulse bg-red-500" : "text-gray-400 bg-gray-50 hover:bg-gray-100 dark:bg-transparent dark:hover:bg-white/10")}
                         onClick={isRecording ? stopRecording : startRecording}
                     >
                         {isRecording ? <Square className="h-3 w-3" fill="#7d040a" stroke="#7d040a" /> : <Mic className="h-4 w-4" />}
